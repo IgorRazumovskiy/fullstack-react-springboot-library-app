@@ -1,7 +1,10 @@
 package com.luv2code.springbootlibrary.config;
 
 import com.luv2code.springbootlibrary.entity.Book;
+import com.luv2code.springbootlibrary.entity.Checkout;
+import com.luv2code.springbootlibrary.entity.History;
 import com.luv2code.springbootlibrary.entity.Message;
+import com.luv2code.springbootlibrary.entity.Payment;
 import com.luv2code.springbootlibrary.entity.Review;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.rest.core.config.RepositoryRestConfiguration;
@@ -22,6 +25,9 @@ public class MyDataRestConfig implements RepositoryRestConfigurer {
         disableHttpMethods(Book.class, config, unsupportedActions);
         disableHttpMethods(Review.class, config, unsupportedActions);
         disableHttpMethods(Message.class, config, unsupportedActions);
+        disableHttpMethods(Payment.class, config, unsupportedActions);
+        disableHttpMethods(Checkout.class, config, unsupportedActions);
+        disableHttpMethods(History.class, config, unsupportedActions);
 
         /* Configure CORS Mapping */
         cors.addMapping(config.getBasePath() + "/**").allowedOrigins(ALLOWED_ORIGINS);
