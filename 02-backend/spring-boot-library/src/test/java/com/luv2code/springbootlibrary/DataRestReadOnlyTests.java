@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,6 +30,7 @@ class DataRestReadOnlyTests {
             String allow = mockMvc.perform(options(url))
                     .andExpect(status().isOk())
                     .andReturn().getResponse().getHeader(HttpHeaders.ALLOW);
+            assertNotNull(allow);
             assertEquals(Set.of("GET", "HEAD", "OPTIONS"), Set.of(allow.split(",\\s*")), url);
         }
     }

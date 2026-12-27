@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { SpinnerLoading } from "../Utils/SpinnerLoading";
 import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { Link } from "react-router-dom";
-import PaymentInfoRequest from "../../models/PaymentInfoRequest";
 
 export const PaymentPage = () => {
 
@@ -46,7 +45,6 @@ export const PaymentPage = () => {
 
         setSubmitDisabled(true);
 
-        let paymentInfo = new PaymentInfoRequest(Math.round(fees * 100), 'USD', user?.email);
         const accessToken = await getAccessTokenSilently();
 
         const url = `https://localhost:8443/api/payment/secure/payment-intent`;
@@ -55,8 +53,7 @@ export const PaymentPage = () => {
             headers: {
                 Authorization: `Bearer ${accessToken}`,
                 'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(paymentInfo)
+            }
         };
         const stripeResponse = await fetch(url, requestOptions);
         if (!stripeResponse.ok) {
@@ -65,6 +62,14 @@ export const PaymentPage = () => {
             throw new Error('Something went wrong!');
         }
         const stripeResponseJson = await stripeResponse.json();
+
+        // The backend sets the amount. Don't charge the card if it differs from what the page shows.
+        if (stripeResponseJson.amount !== Math.round(fees * 100)) {
+            setFees(stripeResponseJson.amount / 100);
+            setSubmitDisabled(false);
+            alert('Your fees have changed. Please check the new amount and try again.');
+            return;
+        }
 
         stripe.confirmCardPayment(
             stripeResponseJson.client_secret, {
@@ -76,11 +81,11 @@ export const PaymentPage = () => {
                 }
             }, {handleActions: false}
         ).then(async function (result: any) {
-            if (result.error) {
+            if (result.error || result.paymentIntent.status !== 'succeeded') {
                 setSubmitDisabled(false)
                 alert('There was an error')
             } else {
-                const url = `https://localhost:8443/api/payment/secure/payment-complete`;
+                const url = `https://localhost:8443/api/payment/secure/payment-complete?paymentIntentId=${result.paymentIntent.id}`;
                 const requestOptions = {
                     method: 'PUT',
                     headers: {
@@ -94,7 +99,7 @@ export const PaymentPage = () => {
                     setSubmitDisabled(false)
                     throw new Error('Something went wrong!')
                 }
-                setFees(0);
+                setFees(await stripeResponse.json());
                 setSubmitDisabled(false);
             }
         });

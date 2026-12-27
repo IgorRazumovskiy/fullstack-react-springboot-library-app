@@ -289,8 +289,8 @@ Base URL: `https://localhost:8443/api`. Endpoints under `/secure/` require an `A
 | PUT  | `/admin/secure/increase/book/quantity?bookId=` | *(admin)* Increase stock |
 | PUT  | `/admin/secure/decrease/book/quantity?bookId=` | *(admin)* Decrease stock |
 | DELETE | `/admin/secure/delete/book?bookId=` | *(admin)* Delete a book |
-| POST | `/payment/secure/payment-intent` | Create a Stripe PaymentIntent |
-| PUT  | `/payment/secure/payment-complete` | Mark fees as paid |
+| POST | `/payment/secure/payment-intent` | Create a Stripe PaymentIntent for the user's outstanding fees |
+| PUT  | `/payment/secure/payment-complete?paymentIntentId=` | Verify the payment with Stripe and deduct it from the fees |
 
 ### Spring Data REST (read-only for books, reviews, messages)
 
